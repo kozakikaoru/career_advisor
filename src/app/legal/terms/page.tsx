@@ -4,7 +4,7 @@ import { LegalMarkdown } from "@/components/legal/LegalMarkdown";
 import { TERMS_OF_SERVICE_MD } from "../content";
 
 export const metadata: Metadata = {
-  title: "利用規約｜NEXUS.path",
+  title: "利用規約",
 };
 
 export default function TermsPage() {

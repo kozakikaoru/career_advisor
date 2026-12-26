@@ -114,6 +114,13 @@ const components: Components = {
   },
 };
 
+/** デモサイトでは問い合わせを受け付けないので、連絡先のメールアドレスは載せない。 */
+const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
+
 export function LegalMarkdown({ source }: { source: string }) {
-  return <ReactMarkdown components={components}>{source}</ReactMarkdown>;
+  return (
+    <ReactMarkdown components={components}>
+      {source.replace(EMAIL, "(デモのため省略)")}
+    </ReactMarkdown>
+  );
 }

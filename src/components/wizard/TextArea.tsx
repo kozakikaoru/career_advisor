@@ -16,7 +16,7 @@ export function TextArea({
     <div>
       {sensitiveNotice && (
         <p className="text-xs text-pink/90 bg-pink/5 border border-pink/20 rounded-xl px-4 py-3 mb-3 leading-relaxed">
-          ⚠ 入力内容は進路生成のため AI(外部API)に送信されます。氏名・連絡先・健康・他人の個人情報など
+          ⚠ 実サービスでは、入力内容が進路生成のため AI(外部API)に送信されます(このデモでは送信しません)。氏名・連絡先・健康・他人の個人情報など
           機微な情報は入力しないでください。
         </p>
       )}

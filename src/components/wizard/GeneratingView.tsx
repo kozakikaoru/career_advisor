@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { DEMO_WAIT_SEC } from "@/demo/config";
 
 /**
  * 結果生成中のローディング画面(「星々が占う」幻想版)。
@@ -94,10 +95,10 @@ const STEPS: Step[] = [
 
 /**
  * 0 → 0.95 まで到達するのに要する秒数。
- * 実測(Gemini 2.5 Pro)は成功時 127s / 失敗時 137s 程度なので、それを内包する
- * 150 秒(2.5 分)に拡張。これより遅い時は 0.95 → 0.99 にゆっくり漸近して粘る。
+ * 実サービスは 150 秒(AI 生成の実測 127〜137 秒を内包)。デモ版は合計の待ち時間
+ * DEMO_WAIT_SEC に合わせ、最後の 2 秒を 100% 着地と達成演出に残す。
  */
-const PROGRESS_TO_95_SEC = 150;
+const PROGRESS_TO_95_SEC = DEMO_WAIT_SEC - 2;
 
 /**
  * 疑似プログレスを返すフック。
@@ -287,10 +288,9 @@ function RoadmapSvg({
         strokeDasharray={PATH_LENGTH}
         strokeDashoffset={PATH_LENGTH - drawn}
         filter="url(#road-glow)"
-        style={{
-          transition:
-            "stroke-dashoffset 0.25s linear, stroke-width 0.6s ease-out",
-        }}
+        // stroke-dashoffset には transition を掛けない。progress は毎フレーム更新されるため、
+        // 掛けると transition が毎フレームやり直しになり、線が伸びないまま止まって見える。
+        style={{ transition: "stroke-width 0.6s ease-out" }}
       />
       {/* finale 演出: 道筋に沿って眩しいオーバーレイ線を 1 本被せる */}
       {finale && (
@@ -762,7 +762,7 @@ export function GeneratingView({
                 ? "回答は保持しています。下のボタンから再試行できます。"
                 : success
                   ? "もうすぐ結果画面に切り替わります…"
-                  : "2 〜 3 分ほどかかります。タブを閉じずにお待ちください。"}
+                  : `デモ用に約 ${DEMO_WAIT_SEC} 秒へ短縮しています(実際の AI 生成は 2 〜 3 分ほどかかります)。`}
             </p>
           </div>
         </div>

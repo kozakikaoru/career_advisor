@@ -63,8 +63,18 @@ export default function Home() {
                   <polyline points="12 5 19 12 12 19" />
                 </svg>
               </Link>
-              <span className="text-xs text-mute">所要 約 10 分 / 約 35 問</span>
+              <span className="text-xs text-mute">デモ版: 3 問 / 約 1 分</span>
             </div>
+            <p className="mt-5 text-xs text-mute leading-relaxed">
+              実サービスと同じ約 35 問の流れも
+              <Link
+                href="/diagnosis?full=1"
+                className="text-cyan underline underline-offset-4 hover:text-pink transition mx-1"
+              >
+                フル版(約 10 分)
+              </Link>
+              で試せます。
+            </p>
           </div>
         </section>
 

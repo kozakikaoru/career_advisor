@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Space_Grotesk, Noto_Sans_JP } from "next/font/google";
 import "./globals.css";
 import { HoroscopeWheel } from "@/components/ui/HoroscopeWheel";
+import { DemoBanner } from "@/components/demo/DemoBanner";
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -18,9 +19,14 @@ const notoSansJp = Noto_Sans_JP({
 });
 
 export const metadata: Metadata = {
-  title: "NEXUS.path — AI進路相談",
+  title: {
+    default: "【デモ】NEXUS.path — AI進路相談",
+    template: "【デモ】%s｜NEXUS.path",
+  },
   description:
-    "1問1答に答えるだけで、AIがあなたの現在地から目標までの進路ロードマップを描きます。",
+    "進路提案Webアプリ NEXUS.path のデモサイトです。AI には接続せず、サンプルの結果を表示します。",
+  // 実サービスと誤解されないよう、デモサイトは検索結果に出さない。
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({
@@ -34,6 +40,7 @@ export default function RootLayout({
         {/* 2026-06-03 サイト全体の背景: ホロスコープ盤 + 微小星(B 案)。
             全ページ共通で 1 回だけレンダリング。z-10 のコンテンツの背後 (-z-10) に固定配置。 */}
         <HoroscopeWheel />
+        <DemoBanner />
         {children}
       </body>
     </html>

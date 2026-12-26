@@ -8,6 +8,7 @@ import { ResultHero } from "./ResultHero";
 import { PlanTabs, type PlanTabsHandle } from "./PlanTabs";
 import { PlanContent } from "./PlanContent";
 import { ShareUrl } from "./ShareUrl";
+import { DemoNote } from "@/components/demo/DemoNote";
 
 /**
  * 結果ページ全体の組み立て(v2 / specs §3 / §6-1)。
@@ -27,7 +28,16 @@ import { ShareUrl } from "./ShareUrl";
  * タブ状態は useState で管理(クライアントコンポーネント)。
  * 初期表示は plans[0]、ただし isTop=true が他にあればそれを優先。
  */
-export function ResultView({ plan, url }: { plan: CareerPlan; url: string }) {
+export function ResultView({
+  plan,
+  url,
+  notice,
+}: {
+  plan: CareerPlan;
+  url: string;
+  /** デモ版の補足(サンプル結果であること)。 */
+  notice?: string;
+}) {
   const initial = (() => {
     const topIdx = plan.plans.findIndex((p) => p.candidate.isTop);
     return topIdx >= 0 ? topIdx : 0;
@@ -83,6 +93,7 @@ export function ResultView({ plan, url }: { plan: CareerPlan; url: string }) {
       </header>
 
       <main className="relative z-10 max-w-5xl mx-auto px-5 pb-16">
+        {notice && <DemoNote className="mt-8">{notice}</DemoNote>}
         <ResultHero hero={plan.hero} />
 
         <div ref={tabsSectionRef} className="scroll-mt-20">

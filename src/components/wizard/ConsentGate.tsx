@@ -2,6 +2,7 @@
 
 import { useState, type KeyboardEvent } from "react";
 import Link from "next/link";
+import { DemoNote } from "@/components/demo/DemoNote";
 
 /** 開始前の同意ゲート。チェックを入れないと「同意して始める」を押せない(security 要件)。 */
 export function ConsentGate({ onConsent }: { onConsent: () => void }) {
@@ -34,6 +35,10 @@ export function ConsentGate({ onConsent }: { onConsent: () => void }) {
       <h1 className="text-2xl sm:text-3xl font-semibold leading-snug mb-5">
         診断を始める前に、ご確認ください
       </h1>
+
+      <DemoNote className="mb-6">
+        以下は実サービスで表示する文面です。このデモでは、入力した内容を AI にもサーバーにも送信せず、保存もしません。
+      </DemoNote>
 
       <div className="space-y-4 text-sm text-mute leading-relaxed mb-7">
         <p>

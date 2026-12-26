@@ -15,7 +15,6 @@ export function AdSlot({ adSlot }: { adSlot: AdSlotType }) {
       "この案にマッチしたサービスのご紹介です。詳細はリンクからご確認ください。"
     : "この結果画面の各進路ごとに、関連サービス(スクール / 転職エージェント / 教材出版社など)の広告枠をご提供できます。お気軽にお問い合わせください。";
   const ctaLabel = isAffiliate ? adSlot.ctaLabel ?? "詳しく見る" : "お問い合わせはこちら";
-  const ctaUrl = adSlot.ctaUrl ?? "mailto:info@nexus.path.example";
 
   return (
     <section className="mb-10">
@@ -26,14 +25,15 @@ export function AdSlot({ adSlot }: { adSlot: AdSlotType }) {
           </p>
           <h3 className="text-lg font-semibold mb-2">{headline}</h3>
           <p className="text-mute text-sm leading-relaxed mb-5 max-w-2xl">{body}</p>
-          <a
-            href={ctaUrl}
-            className="inline-flex items-center gap-2 bg-gradient-to-r from-cyan/80 to-violet/80 text-bg text-sm font-bold rounded-full px-6 py-2.5 hover:scale-105 transition"
-            target={ctaUrl.startsWith("mailto:") ? undefined : "_blank"}
-            rel={ctaUrl.startsWith("mailto:") ? undefined : "noopener noreferrer"}
-          >
-            {ctaLabel}
-          </a>
+          {/* デモ版は広告を募集していないので、見た目だけ残してリンクにはしない。 */}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <span className="inline-flex items-center gap-2 bg-gradient-to-r from-cyan/80 to-violet/80 text-bg text-sm font-bold rounded-full px-6 py-2.5 opacity-60">
+              {ctaLabel}
+            </span>
+            <span className="text-xs text-mute">
+              デモのため、表示例です(実際の募集はしていません)
+            </span>
+          </div>
         </div>
       </div>
     </section>

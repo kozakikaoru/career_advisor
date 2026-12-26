@@ -1,4 +1,14 @@
-# NEXUS.path
+# NEXUS.path(デモ版ブランチ)
+
+> **`demo` ブランチ** — GitHub Pages で画面を見せるための静的サイト版。本体は [`main`](https://github.com/kozakikaoru/career_advisor/tree/main) にある。
+>
+> - 公開 URL: <https://kozakikaoru.github.io/career_advisor/>
+> - AI にも DB にも接続しない。送信すると約 20 秒ロード画面を見せ、固定のサンプル結果(`src/demo/sample-plan.json`)を表示する
+> - 待ち時間・URL は `src/demo/config.ts`、短縮版の 3 問とサンプル人物は `src/demo/persona.ts` で変更できる
+> - ローカル確認: `npm run dev` → <http://localhost:3000/career_advisor/>
+> - 公開の更新: 変更をコミットして `npm run deploy`(静的ファイルを作り、`gh-pages` ブランチへ push する)
+>
+> 以下は `main` と同じ、アプリ本体の説明。
 
 現在地・目標・性格/価値観を読み解き、AI が進路ロードマップを 3 案提示する Web アプリ。
 

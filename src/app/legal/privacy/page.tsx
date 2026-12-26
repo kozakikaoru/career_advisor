@@ -4,7 +4,7 @@ import { LegalMarkdown } from "@/components/legal/LegalMarkdown";
 import { PRIVACY_POLICY_MD } from "../content";
 
 export const metadata: Metadata = {
-  title: "プライバシーポリシー｜NEXUS.path",
+  title: "プライバシーポリシー",
 };
 
 export default function PrivacyPage() {
