@@ -1,0 +1,6 @@
+1:"$Sreact.fragment"
+2:I[86212,["/career_advisor/_next/static/chunks/0p0rsh0zvv6-g.js","/career_advisor/_next/static/chunks/0d3shmwh5_nmn.js","/career_advisor/_next/static/chunks/14_mdc1vt4dba.js","/career_advisor/_next/static/chunks/15mqdxgctyu6q.js"],"DemoResult"]
+3:I[97367,["/career_advisor/_next/static/chunks/0p0rsh0zvv6-g.js","/career_advisor/_next/static/chunks/0d3shmwh5_nmn.js"],"OutletBoundary"]
+4:"$Sreact.suspense"
+0:{"rsc":["$","$1","c",{"children":[["$","$L2",null,{}],[["$","script","script-0",{"src":"/career_advisor/_next/static/chunks/14_mdc1vt4dba.js","async":true}],["$","script","script-1",{"src":"/career_advisor/_next/static/chunks/15mqdxgctyu6q.js","async":true}]],["$","$L3",null,{"children":["$","$4",null,{"name":"Next.MetadataOutlet","children":"$@5"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"HzY6pmUhezmdES5UfsLRE"}
+5:null
