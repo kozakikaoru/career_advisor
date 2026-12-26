@@ -1,83 +1,53 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   QUESTION_SET,
   getQuestion,
   getNextQuestionId,
   getProgress,
+  pruneAnswers,
 } from "@/lib/questions";
-import type { QuestionSet } from "@/lib/questions";
 import type { AnswerMap, AnswerValue } from "@/lib/schema/answers";
 import { ConsentGate } from "./ConsentGate";
 import { QuestionStep } from "./QuestionStep";
 import { ProgressBar } from "./ProgressBar";
 import { GeneratingView } from "./GeneratingView";
 import { Logo } from "@/components/ui/Logo";
-import { DEMO_RESULT_ID, DEMO_WAIT_SEC } from "@/demo/config";
-import {
-  DEMO_PERSONA_LABEL,
-  DEMO_PREFILL_ANSWERS,
-  DEMO_QUESTION_IDS,
-} from "@/demo/persona";
+import { MockProvider } from "@/lib/ai/mock";
+import { DEMO_WAIT_SEC } from "@/demo/config";
+import { encodePlan } from "@/demo/result-link";
 
 const set = QUESTION_SET;
 
-type Phase = "consent" | "asking" | "generating" | "finalizing";
+type Phase = "consent" | "asking" | "generating" | "finalizing" | "error";
 
 /** 100% 達成演出から router.push までのホールド秒数(ms)。
  *  「結果完成 → 眩しいフラッシュ → 結果画面」の流れを体感させるため、
  *  バーが 100% に着地する 500ms + 演出を見せる時間として 1.8s 取る。 */
 const FINALIZE_HOLD_MS = 1800;
 
-// 短縮版で使う history(訪問済み履歴)を構築する。
-// firstId から answers を辿り、開始位置の手前までの ID 列を返す(順序付き)。
-// 開始位置 ID 自体は含めない(currentId は別途 state で保持される)。
-// 開始位置に到達できなかった場合は履歴を返さない(getVisitedIds と同様にループガード付き)。
-function buildHistoryUpTo(
-  set: QuestionSet,
-  answers: AnswerMap,
-  targetId: string,
-): string[] {
-  const out: string[] = [];
-  let id: string | null = set.firstId;
-  const limit = set.questions.length + 1;
-  for (let i = 0; id && i < limit; i++) {
-    if (id === targetId) return out;
-    if (out.includes(id)) return out; // 循環ガード
-    out.push(id);
-    id = getNextQuestionId(set, id, answers);
-  }
-  return out;
-}
-
 /**
  * 診断ウィザード(デモ版)。
- *
- * - 既定は短縮版: サンプル人物の回答を埋めておき、各セクション 1 問ずつの計 3 問だけ答える
- * - `?full=1` はフル版: 同意画面から始まり、分岐つきの全質問に答える
- *
- * どちらも回答はブラウザのメモリ上だけで扱い、送信も保存もしない。
+ * 本体との違いは submit() だけ。回答は送信も保存もせず、ブラウザの中で結果を組み立てる。
  */
 export function Wizard() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const isShort = searchParams?.get("full") !== "1";
 
-  const [phase, setPhase] = useState<Phase>(isShort ? "asking" : "consent");
-  const [answers, setAnswers] = useState<AnswerMap>(() =>
-    isShort ? { ...DEMO_PREFILL_ANSWERS } : {},
-  );
-  const [currentId, setCurrentId] = useState<string>(
-    isShort ? DEMO_QUESTION_IDS[0] : set.firstId,
-  );
-  // 短縮版は、最初の質問より手前を回答済みとして積み、進捗バーを実際の位置から始める。
-  const [history, setHistory] = useState<string[]>(() =>
-    isShort
-      ? buildHistoryUpTo(set, DEMO_PREFILL_ANSWERS, DEMO_QUESTION_IDS[0])
-      : [],
-  );
+  const [phase, setPhase] = useState<Phase>("consent");
+  const [answers, setAnswers] = useState<AnswerMap>({});
+  const [currentId, setCurrentId] = useState<string>(set.firstId);
+  const [history, setHistory] = useState<string[]>([]);
+
+  // 待ち時間の途中でトップ等へ移動した人を、後から結果画面へ引き戻さないための目印。
+  const mountedRef = useRef(false);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   // 質問遷移・フェーズ遷移のたびにページトップへスクロール
   // (前の質問のスクロール位置が引き継がれて気持ち悪いのを防ぐ)
@@ -91,10 +61,10 @@ export function Wizard() {
   // - popstate(ブラウザバック)→ confirm() を出し、キャンセル時は history.pushState で URL を戻す
   //
   // 注意点:
-  // - 同意画面は対象外
-  // - 短縮版は 3 問で失うものが無いので対象外(見に来た人を引き止めない)
+  // - consent / error / 結果画面遷移後 は対象外(ユーザーが意図的に出ようとしている / 出てもよい)
   // - 結果画面へ遷移すると Wizard が unmount され、cleanup でガードが外れる
-  const shouldGuardLeave = !isShort && phase !== "consent";
+  const shouldGuardLeave =
+    phase === "asking" || phase === "generating" || phase === "finalizing";
 
   useEffect(() => {
     if (!shouldGuardLeave) return;
@@ -193,16 +163,8 @@ export function Wizard() {
     return typeof currentAnswer === "string" && currentAnswer.trim() !== "";
   })();
 
-  // 短縮版は分岐エンジンではなく DEMO_QUESTION_IDS の順に進む。
-  const demoIndex = isShort ? DEMO_QUESTION_IDS.indexOf(currentId) : -1;
-  const nextId = isShort
-    ? (DEMO_QUESTION_IDS[demoIndex + 1] ?? null)
-    : question
-      ? getNextQuestionId(set, currentId, answers)
-      : null;
+  const nextId = question ? getNextQuestionId(set, currentId, answers) : null;
   const isLast = nextId === null;
-  // 短縮版の 1 問目より前は埋め込みの回答なので戻らせない。
-  const canGoBack = isShort ? demoIndex > 0 : history.length > 0;
 
   // 進捗バー用スナップショット(セクション化・案C)
   const snapshot = question
@@ -212,7 +174,7 @@ export function Wizard() {
   function goNext() {
     if (!answered) return;
     if (isLast) {
-      submit();
+      void submit();
       return;
     }
     if (nextId) {
@@ -238,7 +200,7 @@ export function Wizard() {
     });
     if (isLast) {
       // ラスト MAY (free_note 等) を空でスキップ = そのまま生成へ
-      submit();
+      void submit();
       return;
     }
     if (nextId) {
@@ -257,29 +219,30 @@ export function Wizard() {
   }
 
   /**
-   * デモでは AI を呼ばない。待ち時間の演出だけを見せて、用意済みのサンプル結果へ移る。
-   * 100% 達成の演出(FINALIZE_HOLD_MS)も含めて DEMO_WAIT_SEC に収める。
+   * デモでは AI を呼ばず、MockProvider がブラウザの中で回答から結果を組み立てる。
+   * 一瞬で終わるので、ロード画面を見せるために DEMO_WAIT_SEC まで待つ
+   * (100% 達成の演出 FINALIZE_HOLD_MS もこの時間に含む)。
    */
-  function submit() {
+  async function submit() {
     setPhase("generating");
+    try {
+      const [plan] = await Promise.all([
+        // 放棄した分岐の回答を除き、実際に辿った質問の回答だけを使う(本体と同じ)。
+        new MockProvider().generateCareerPlan(pruneAnswers(set, answers)),
+        new Promise((resolve) =>
+          window.setTimeout(resolve, DEMO_WAIT_SEC * 1000 - FINALIZE_HOLD_MS),
+        ),
+      ]);
+      const code = await encodePlan(plan);
+      if (!mountedRef.current) return;
+      setPhase("finalizing");
+      window.setTimeout(() => {
+        if (mountedRef.current) router.push(`/r/#${code}`);
+      }, FINALIZE_HOLD_MS);
+    } catch {
+      setPhase("error");
+    }
   }
-
-  useEffect(() => {
-    if (phase === "generating") {
-      const timer = window.setTimeout(
-        () => setPhase("finalizing"),
-        DEMO_WAIT_SEC * 1000 - FINALIZE_HOLD_MS,
-      );
-      return () => window.clearTimeout(timer);
-    }
-    if (phase === "finalizing") {
-      const timer = window.setTimeout(
-        () => router.push(`/r/${DEMO_RESULT_ID}`),
-        FINALIZE_HOLD_MS,
-      );
-      return () => window.clearTimeout(timer);
-    }
-  }, [phase, router]);
 
   // 必須でない質問では「スキップ」ボタンを表示する
   const showSkip = phase === "asking" && question && !question.required;
@@ -293,7 +256,7 @@ export function Wizard() {
         </div>
       </header>
 
-      <main className="relative z-10 max-w-2xl mx-auto px-5 py-7 sm:py-8">
+      <main className="relative z-10 max-w-2xl mx-auto px-5 py-10 sm:py-14">
         {phase === "consent" && (
           <ConsentGate
             onConsent={() => setPhase("asking")}
@@ -302,18 +265,9 @@ export function Wizard() {
 
         {phase === "asking" && question && snapshot && (
           <div>
-            <div className={isShort ? "mb-5" : "mb-9"}>
+            <div className="mb-9">
               <ProgressBar snapshot={snapshot} />
             </div>
-
-            {isShort && (
-              <p className="mb-6 text-xs text-mute leading-relaxed">
-                <span className="text-lime font-medium mr-2">
-                  デモ {demoIndex + 1} / {DEMO_QUESTION_IDS.length} 問目
-                </span>
-                「{DEMO_PERSONA_LABEL}」の人の設定で、残りの質問は回答済みです
-              </p>
-            )}
 
             <QuestionStep
               question={question}
@@ -326,9 +280,9 @@ export function Wizard() {
               <button
                 type="button"
                 onClick={goBack}
-                disabled={!canGoBack}
+                disabled={history.length === 0}
                 className={`text-sm font-medium rounded-full px-5 py-2.5 border transition ${
-                  !canGoBack
+                  history.length === 0
                     ? "border-line/50 text-mute/40 cursor-not-allowed"
                     : "border-line text-mute hover:text-ice hover:border-cyan"
                 }`}
@@ -399,6 +353,25 @@ export function Wizard() {
           <GeneratingView
             status={phase === "finalizing" ? "success" : "loading"}
           />
+        )}
+
+        {phase === "error" && (
+          <div className="glow-card rounded-3xl p-7 sm:p-10 text-center rise">
+            <div className="text-4xl mb-5">⚠️</div>
+            <h2 className="font-display text-xl font-semibold mb-3">
+              生成に失敗しました
+            </h2>
+            <p className="text-mute text-sm leading-relaxed mb-7">
+              一時的な問題かもしれません。回答は保持しているので、もう一度お試しください。
+            </p>
+            <button
+              type="button"
+              onClick={() => void submit()}
+              className="inline-flex items-center gap-2 bg-gradient-to-r from-cyan to-violet text-bg font-bold rounded-full px-7 py-3.5 hover:scale-105 transition glow-ring"
+            >
+              もう一度生成する
+            </button>
+          </div>
         )}
       </main>
     </>

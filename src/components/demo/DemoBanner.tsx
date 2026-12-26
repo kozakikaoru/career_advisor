@@ -15,7 +15,7 @@ export function DemoBanner() {
         <p className="flex-1 min-w-0 text-ice/85 leading-snug">
           開発事例のデモです。
           <span className="text-mute">
-            AI には接続せず、サンプルの結果を表示します。
+            AI には接続せず、定型の文章で結果を表示します。
           </span>
         </p>
         <a

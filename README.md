@@ -3,8 +3,9 @@
 > **`demo` ブランチ** — GitHub Pages で画面を見せるための静的サイト版。本体は [`main`](https://github.com/kozakikaoru/career_advisor/tree/main) にある。
 >
 > - 公開 URL: <https://kozakikaoru.github.io/career_advisor/>
-> - AI にも DB にも接続しない。送信すると約 20 秒ロード画面を見せ、固定のサンプル結果(`src/demo/sample-plan.json`)を表示する
-> - 待ち時間・URL は `src/demo/config.ts`、短縮版の 3 問とサンプル人物は `src/demo/persona.ts` で変更できる
+> - AI にも DB にも接続しない。それ以外は本体と同じで、全質問に答える
+> - 送信すると約 20 秒ロード画面を見せ(`src/demo/config.ts`)、`MockProvider` が回答から組み立てた結果を表示する
+> - 結果は圧縮して URL の `#` 以降に入れる(`src/demo/result-link.ts`)。URL を控えれば別の端末でも開ける
 > - ローカル確認: `npm run dev` → <http://localhost:3000/career_advisor/>
 > - 公開の更新: 変更をコミットして `npm run deploy`(静的ファイルを作り、`gh-pages` ブランチへ push する)
 >

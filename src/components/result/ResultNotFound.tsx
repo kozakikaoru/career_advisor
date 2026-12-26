@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
 
-/** /r/[id] で結果が見つからない時の画面。 */
-export default function ResultNotFound() {
+/** 結果が見つからない時の画面。 */
+export function ResultNotFound() {
   return (
     <>
       <header className="relative z-10 border-b border-line/70 backdrop-blur-sm">

@@ -35,7 +35,7 @@ export function ResultView({
 }: {
   plan: CareerPlan;
   url: string;
-  /** デモ版の補足(サンプル結果であること)。 */
+  /** デモ版の補足(AI の生成結果ではないこと)。 */
   notice?: string;
 }) {
   const initial = (() => {

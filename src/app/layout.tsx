@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     template: "【デモ】%s｜NEXUS.path",
   },
   description:
-    "進路提案Webアプリ NEXUS.path のデモサイトです。AI には接続せず、サンプルの結果を表示します。",
+    "進路提案Webアプリ NEXUS.path のデモサイトです。AI には接続せず、定型の文章で結果を表示します。",
   // 実サービスと誤解されないよう、デモサイトは検索結果に出さない。
   robots: { index: false, follow: false },
 };
