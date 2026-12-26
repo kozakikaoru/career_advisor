@@ -1,0 +1,6 @@
+1:"$Sreact.fragment"
+2:"$Sreact.suspense"
+3:I[2328,["/career_advisor/_next/static/chunks/0p0rsh0zvv6-g.js","/career_advisor/_next/static/chunks/0d3shmwh5_nmn.js","/career_advisor/_next/static/chunks/0q_hio8yikk5t.js","/career_advisor/_next/static/chunks/08y96n1~lsej8.js"],"Wizard"]
+4:I[97367,["/career_advisor/_next/static/chunks/0p0rsh0zvv6-g.js","/career_advisor/_next/static/chunks/0d3shmwh5_nmn.js"],"OutletBoundary"]
+0:{"rsc":["$","$1","c",{"children":[["$","$2",null,{"fallback":null,"children":["$","$L3",null,{}]}],[["$","script","script-0",{"src":"/career_advisor/_next/static/chunks/0q_hio8yikk5t.js","async":true}],["$","script","script-1",{"src":"/career_advisor/_next/static/chunks/08y96n1~lsej8.js","async":true}]],["$","$L4",null,{"children":["$","$2",null,{"name":"Next.MetadataOutlet","children":"$@5"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"LMnfQfW9m9DLcgwPXv3Mv"}
+5:null

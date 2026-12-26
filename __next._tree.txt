@@ -1,0 +1,7 @@
+:HL["/career_advisor/_next/static/chunks/0aezwnxj79_-y.css","style"]
+:HL["/career_advisor/_next/static/chunks/16mdhbf0--h~8.css","style"]
+:HL["/career_advisor/_next/static/chunks/089ti21tfem8~.css","style"]
+:HL["/career_advisor/_next/static/media/0c89a48fa5027cee-s.p.0rd3rjvnnhw7n.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/career_advisor/_next/static/media/ad9c66e761fed85a-s.p.04u2vthbg~.2y.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/career_advisor/_next/static/media/d8ea5540f28d37db-s.0g2e0b6brln.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}},"staleTime":300,"buildId":"LMnfQfW9m9DLcgwPXv3Mv"}
